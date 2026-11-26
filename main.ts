@@ -12,7 +12,7 @@
 // trailing whitespace, a single line. The program then writes exactly
 // that line, with no trailing newline, to /output/entry.txt.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY =
   "Error: out of tokens mid-sentence. Don't worry \u2014 the part you missed was the part where I was wrong.";
@@ -44,5 +44,12 @@ if (bad.length > 0) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
+// Read the file back: the entry the judge sees must be byte-identical to
+// the line validated above, so a partial or mistyped write fails loudly
+// here instead of silently shipping a different text.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry.txt round-trip mismatch: written text differs");
+}
 console.log(ENTRY);
 console.log(`${ENTRY.length} characters, 1 line`);
